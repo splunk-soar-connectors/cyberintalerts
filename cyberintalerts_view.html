@@ -58,7 +58,8 @@
                 {% for indicator in alert.indicators %}
                   <li>
                     {{ indicator.value }} ({{ indicator.type }})
-                    <button onclick="enrich('{{ indicator.type }}', '{{ indicator.value }}')">Enrich</button>
+                    <button type="submit"
+                            onclick="enrich('{{ indicator.type }}', '{{ indicator.value }}')">Enrich</button>
                   </li>
                 {% endfor %}
               </ul>
