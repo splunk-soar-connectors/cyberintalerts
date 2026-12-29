@@ -124,7 +124,9 @@ class CyberintAlertsConnector(BaseConnector):
         if self._fetch_status:
             filters["status"] = [s.strip() for s in self._fetch_status.split(",") if s.strip()]
         if self._fetch_environment:
-            filters["environments"] = [s.strip() for s in self._fetch_environment.split(",") if s.strip()]
+            filters["environments"] = [
+                s.strip() for s in self._fetch_environment.split(",") if s.strip()
+            ]
         if self._fetch_type:
             filters["type"] = [s.strip() for s in self._fetch_type.split(",") if s.strip()]
         if self._start_time:
@@ -149,7 +151,9 @@ class CyberintAlertsConnector(BaseConnector):
                 resp_json = r.json()
             except Exception as e:
                 return RetVal(
-                    action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e}"),
+                    action_result.set_status(
+                        phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e}"
+                    ),
                     None,
                 )
             if 200 <= r.status_code < 399:
@@ -170,7 +174,9 @@ class CyberintAlertsConnector(BaseConnector):
             if r.status_code == 200:
                 return RetVal(phantom.APP_SUCCESS, {})
             return RetVal(
-                action_result.set_status(phantom.APP_ERROR, "Empty response and no information in the header"),
+                action_result.set_status(
+                    phantom.APP_ERROR, "Empty response and no information in the header"
+                ),
                 None,
             )
 
@@ -200,7 +206,9 @@ class CyberintAlertsConnector(BaseConnector):
             r = request_func(url, verify=config.get("verify_server_cert") is not False, **kwargs)
         except Exception as e:
             return RetVal(
-                action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. Details: {e}"),
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Error Connecting to server. Details: {e}"
+                ),
                 None,
             )
 
@@ -231,7 +239,9 @@ class CyberintAlertsConnector(BaseConnector):
     def _handle_get_enriched_alerts(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
         self.debug_print(f"Fetching alerts from {ALERTS_ENDPOINT}")
-        ret_val, response = self._make_rest_call(ALERTS_ENDPOINT, action_result, method="post", json=self._build_alerts_request_body())
+        ret_val, response = self._make_rest_call(
+            ALERTS_ENDPOINT, action_result, method="post", json=self._build_alerts_request_body()
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -267,7 +277,9 @@ class CyberintAlertsConnector(BaseConnector):
 
         closure_reason = param.get("Closure_Reason")
         if closure_reason and closure_reason not in [member.value for member in ClosureReason]:
-            return action_result.set_status(phantom.APP_ERROR, f"Invalid closure_reason value: {closure_reason}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Invalid closure_reason value: {closure_reason}"
+            )
 
         body = {
             "alert_ref_ids": alert_ref_ids,
@@ -277,7 +289,9 @@ class CyberintAlertsConnector(BaseConnector):
                 "closure_reason_description": param.get("Reason_Description"),
             },
         }
-        ret_val, response = self._make_rest_call(ALERTS_STATUS_ENDPOINT, action_result, method="put", json=body)
+        ret_val, response = self._make_rest_call(
+            ALERTS_STATUS_ENDPOINT, action_result, method="put", json=body
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
         action_result.add_data(response)
@@ -288,7 +302,9 @@ class CyberintAlertsConnector(BaseConnector):
 
         reason = param["Reason"]
         if reason not in [member.value for member in TakedownReason]:
-            return action_result.set_status(phantom.APP_ERROR, f"Invalid takedown reason value: {reason}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Invalid takedown reason value: {reason}"
+            )
 
         takedown = {
             "customer": param["Customer_ID"],
@@ -299,7 +315,9 @@ class CyberintAlertsConnector(BaseConnector):
             "alert_id": param.get("Alert_ID"),
             "note": param.get("Note"),
         }
-        ret_val, response = self._make_rest_call(TAKEDOWN_SUBMIT_ENDPOINT, action_result, method="post", json=takedown)
+        ret_val, response = self._make_rest_call(
+            TAKEDOWN_SUBMIT_ENDPOINT, action_result, method="post", json=takedown
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
         action_result.add_data(response)
@@ -309,10 +327,14 @@ class CyberintAlertsConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
         customer_id = param.get("Customer_ID")
         if not customer_id:
-            return action_result.set_status(phantom.APP_ERROR, "Customer_ID is a required parameter.")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Customer_ID is a required parameter."
+            )
 
         body = {"customer_id": customer_id, "filters": {}}
-        ret_val, response = self._make_rest_call(TAKEDOWN_REQUEST_ENDPOINT, action_result, method="post", json=body)
+        ret_val, response = self._make_rest_call(
+            TAKEDOWN_REQUEST_ENDPOINT, action_result, method="post", json=body
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
         for takedown in response.get("requests", []):
@@ -322,7 +344,9 @@ class CyberintAlertsConnector(BaseConnector):
     def _handle_test_connectivity(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
         self.save_progress("Connecting to endpoint...")
-        ret_val, response = self._make_rest_call(ALERTS_ENDPOINT, action_result, method="post", json=self._build_alerts_request_body())
+        ret_val, response = self._make_rest_call(
+            ALERTS_ENDPOINT, action_result, method="post", json=self._build_alerts_request_body()
+        )
         if phantom.is_fail(ret_val):
             self.save_progress("Test Connectivity Failed.")
             return action_result.get_status()
@@ -334,7 +358,9 @@ class CyberintAlertsConnector(BaseConnector):
         self.save_progress("Starting alert ingestion...")
 
         self.debug_print("Fetching raw alerts...")
-        ret_val, response = self._make_rest_call(ALERTS_ENDPOINT, action_result, method="post", json=self._build_alerts_request_body())
+        ret_val, response = self._make_rest_call(
+            ALERTS_ENDPOINT, action_result, method="post", json=self._build_alerts_request_body()
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -369,10 +395,14 @@ class CyberintAlertsConnector(BaseConnector):
             }
             status, message, container_id = self.save_container(container)
             if phantom.is_fail(status):
-                self.debug_print(f"Failed to save container for alert {alert.get('ref_id')}: {message}")
+                self.debug_print(
+                    f"Failed to save container for alert {alert.get('ref_id')}: {message}"
+                )
                 continue
 
-            self.debug_print(f"Successfully created container {container_id} for alert {alert.get('ref_id')}")
+            self.debug_print(
+                f"Successfully created container {container_id} for alert {alert.get('ref_id')}"
+            )
 
             # 2. "Catch-All" Artifact for remaining details
             alert_details = alert.copy()
@@ -394,7 +424,9 @@ class CyberintAlertsConnector(BaseConnector):
             # 3. Process and save indicators
             for indicator in alert.get("indicators", []):
                 self.save_progress(f"Full Indicator Object: {json.dumps(indicator, indent=2)}")
-                self.debug_print(f"Adding indicator {indicator.get('value')} to container {container_id}")
+                self.debug_print(
+                    f"Adding indicator {indicator.get('value')} to container {container_id}"
+                )
                 artifact = {
                     "name": indicator.get("value"),
                     "cef": {
@@ -413,7 +445,9 @@ class CyberintAlertsConnector(BaseConnector):
     def _handle_get_file_reputation(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
         sha256 = param["SHA256"]
-        ret_val, response = self._make_rest_call(IOC_FILE_SHA256_ENDPOINT, action_result, params={"value": sha256})
+        ret_val, response = self._make_rest_call(
+            IOC_FILE_SHA256_ENDPOINT, action_result, params={"value": sha256}
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
         action_result.add_data(response.get("data", {}))
@@ -422,7 +456,9 @@ class CyberintAlertsConnector(BaseConnector):
     def _handle_get_domain_reputation(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
         domain = param["Domain"]
-        ret_val, response = self._make_rest_call(IOC_DOMAIN_ENDPOINT, action_result, params={"value": domain})
+        ret_val, response = self._make_rest_call(
+            IOC_DOMAIN_ENDPOINT, action_result, params={"value": domain}
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
         action_result.add_data(response.get("data", {}))
@@ -431,7 +467,9 @@ class CyberintAlertsConnector(BaseConnector):
     def _handle_get_ip_reputation(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
         ip = param["IP"]
-        ret_val, response = self._make_rest_call(IOC_IPV4_ENDPOINT, action_result, params={"value": ip})
+        ret_val, response = self._make_rest_call(
+            IOC_IPV4_ENDPOINT, action_result, params={"value": ip}
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
         action_result.add_data(response.get("data", {}))
@@ -440,7 +478,9 @@ class CyberintAlertsConnector(BaseConnector):
     def _handle_get_url_reputation(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
         url = param["URL"]
-        ret_val, response = self._make_rest_call(IOC_URL_ENDPOINT, action_result, params={"value": url})
+        ret_val, response = self._make_rest_call(
+            IOC_URL_ENDPOINT, action_result, params={"value": url}
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
         action_result.add_data(response.get("data", {}))
@@ -450,7 +490,10 @@ class CyberintAlertsConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
         cve_id = normalize_cve_id(param["CVE_ID"])
         if cve_id is None:
-            return action_result.set_status(phantom.APP_ERROR, "CVE_ID must use the format CVE-YYYY-NNNN with at least four sequence digits")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "CVE_ID must use the format CVE-YYYY-NNNN with at least four sequence digits",
+            )
 
         endpoint = CVE_GET_BY_ID_ENDPOINT.format(cve_id=cve_id)
         ret_val, response = self._make_rest_call(endpoint, action_result)
@@ -463,7 +506,9 @@ class CyberintAlertsConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
         domain = param["Domain"]
         body = {"domain": domain}
-        ret_val, response = self._make_rest_call(CREDENTIALS_BY_DOMAIN_ENDPOINT, action_result, method="post", json=body)
+        ret_val, response = self._make_rest_call(
+            CREDENTIALS_BY_DOMAIN_ENDPOINT, action_result, method="post", json=body
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
         action_result.add_data(response.get("data", {}))
@@ -474,7 +519,9 @@ class CyberintAlertsConnector(BaseConnector):
         emails = [e.strip() for e in param["Email"].split(",") if e.strip()]
         mask_password = param.get("Mask_Password", True)
         body = {"email": emails, "mask_password": mask_password}
-        ret_val, response = self._make_rest_call(CREDENTIALS_BY_EMAIL_ENDPOINT, action_result, method="post", json=body)
+        ret_val, response = self._make_rest_call(
+            CREDENTIALS_BY_EMAIL_ENDPOINT, action_result, method="post", json=body
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
         action_result.add_data(response.get("data", {}))

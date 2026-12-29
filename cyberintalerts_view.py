@@ -29,7 +29,9 @@ def get_enriched_alerts_view(request, **kwargs):
 
     action_result = connector.add_action_result(phantom.action_result.ActionResult(dict()))
 
-    ret_val, response = connector._make_rest_call(ALERTS_ENDPOINT, action_result, method="post", json={})
+    ret_val, response = connector._make_rest_call(
+        ALERTS_ENDPOINT, action_result, method="post", json={}
+    )
     if phantom.is_fail(ret_val):
         return HttpResponse(f"Failed to get alerts: {action_result.get_message()}", status=500)
 
@@ -101,7 +103,9 @@ def submit_takedown_view(request, **kwargs):
         result = connector._handle_submit_takedown(param)
 
         if phantom.is_fail(result):
-            return HttpResponse(f"Failed to submit takedown: {action_result.get_message()}", status=500)
+            return HttpResponse(
+                f"Failed to submit takedown: {action_result.get_message()}", status=500
+            )
 
         return HttpResponse("Takedown submitted successfully.")
 
