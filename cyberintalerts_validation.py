@@ -5,7 +5,6 @@
 
 import re
 
-
 CVE_ID_PATTERN = re.compile(r"CVE-\d{4}-\d{4,}", re.IGNORECASE)
 
 
