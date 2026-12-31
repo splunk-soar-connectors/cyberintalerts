@@ -10,8 +10,8 @@ from cyberintalerts_validation import normalize_cve_id
 
 class NormalizeCveIdTestCase(unittest.TestCase):
     def test_accepts_and_normalizes_valid_cve_ids(self):
-        self.assertEqual(normalize_cve_id("CVE-2024-1234"), "CVE-2024-1234")
-        self.assertEqual(normalize_cve_id("cve-2025-123456"), "CVE-2025-123456")
+        assert (normalize_cve_id("CVE-2024-1234")) == ("CVE-2024-1234")
+        assert (normalize_cve_id("cve-2025-123456")) == ("CVE-2025-123456")
 
     def test_rejects_path_and_query_injection(self):
         for value in ("CVE-2024-1234/alerts", "../CVE-2024-1234", "CVE-2024-1234?all=true"):
