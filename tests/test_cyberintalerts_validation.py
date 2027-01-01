@@ -16,9 +16,9 @@ class NormalizeCveIdTestCase(unittest.TestCase):
     def test_rejects_path_and_query_injection(self):
         for value in ("CVE-2024-1234/alerts", "../CVE-2024-1234", "CVE-2024-1234?all=true"):
             with self.subTest(value=value):
-                self.assertIsNone(normalize_cve_id(value))
+                assert normalize_cve_id(value) is None
 
     def test_rejects_invalid_shapes(self):
         for value in ("CVE-24-1234", "CVE-2024-123", "", None, 1234):
             with self.subTest(value=value):
-                self.assertIsNone(normalize_cve_id(value))
+                assert normalize_cve_id(value) is None
